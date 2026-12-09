@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "FleetPro",
+    "slug": "fleetpro",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
+    "backgroundColor": "#0B1220",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B1220"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.fleetpro.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "FleetPro uses the camera to take photos of payment proofs, documents and vehicles.",
+        "NSPhotoLibraryUsageDescription": "FleetPro lets you attach photos and screenshots as proof of payment and documents."
+      }
+    },
+    "android": {
+      "package": "com.fleetpro.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#19B6C8"
+      },
+      "permissions": [
+        "CAMERA"
+      ]
+    },
+    "plugins": [
+      "expo-image-picker",
+      "expo-document-picker",
+      "@react-native-community/datetimepicker"
+    ]
+  }
+}
