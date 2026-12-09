@@ -1,2 +1,4 @@
-// Server address. Change this one line if your PC's IP address changes.
-export const API='http://192.168.166.225:4000/api'; // CHANGE to your PC's IPv4 address (ipconfig). Keep :4000/api
+const USE = 'render';
+const LOCAL = 'http://192.168.65.225:4000/api';
+const RENDER = 'https://fleet-kzrx.onrender.com/api';
+export const API = USE === 'render' ? RENDER : LOCAL;
