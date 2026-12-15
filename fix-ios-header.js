@@ -1,0 +1,6 @@
+// Run from the "final" folder:  node fix-ios-header.js
+const fs=require('fs'),path=require('path');const p=path.join(__dirname,'mobile','App.js');
+let s=fs.readFileSync(p,'utf8');const A="<Stack.Screen name=\"Module\" component={Module}/>",B="<Stack.Screen name=\"Module\" component={Module} options={{headerShown:false}}/>",C="return <View style={{flex:1,backgroundColor:C.bg,paddingHorizontal:18,paddingTop:12}}><View style={{flexDirection:'row',gap:8,marginBottom:12}}><Inp icon=\"search\"",D="return <View style={{flex:1,backgroundColor:C.bg,paddingHorizontal:18,paddingTop:ins.top+8}}><View style={{flexDirection:'row',alignItems:'center',gap:12,marginBottom:14}}><Press style={st.sq} onPress={()=>navigation.goBack()}><Ionicons name=\"arrow-back\" size={22} color={C.t}/></Press><Text style={{color:C.t,fontSize:20,fontWeight:'800',flex:1}} numberOfLines={1}>{m.t}</Text></View><View style={{flexDirection:'row',gap:8,marginBottom:12}}><Inp icon=\"search\"";
+if(s.includes(D)&&!s.includes(A)){console.log('Already fixed.');process.exit(0)}
+if(!s.includes(C)){console.log('NOT FOUND: Module screen layout. Send me this message.');process.exit(1)}
+fs.writeFileSync(p+'.bak3',s);s=s.split(A).join(B).replace(C,()=>D);fs.writeFileSync(p,s);console.log('Done. iPhone header fixed. Now run: cd mobile && eas update --branch preview --message "ios fix"');
