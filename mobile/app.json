@@ -36,7 +36,14 @@
     "plugins": [
       "expo-image-picker",
       "expo-document-picker",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "expo-notifications",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "FleetPro shares your location with your fleet owner while you are on shift."
+        }
+      ]
     ],
     "extra": {
       "eas": {
