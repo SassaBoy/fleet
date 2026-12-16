@@ -4,3 +4,4 @@ node_modules
 *.bak2
 uploads
 .expo
+*.bak*
