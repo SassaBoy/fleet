@@ -1,5 +1,5 @@
 import React,{useState,useEffect,useRef} from 'react';
-import {View,Text,TextInput,Animated,Easing,Pressable,ActivityIndicator,StyleSheet as SS,Platform,Modal,Image,Alert,TouchableOpacity} from 'react-native';
+import {View,Text,TextInput,Animated,Easing,Pressable,ActivityIndicator,ScrollView,StyleSheet as SS,Platform,Modal,Image,Alert,TouchableOpacity} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import {Ionicons} from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
@@ -8,7 +8,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import {API} from './config';
 export const C={bg:'#0B1220',card:'#141D31',card2:'#1B2742',acc:'#19D3A2',acc2:'#6C8CFF',t:'#F2F5FA',m:'#8B97B2',red:'#FF6B6B',warn:'#FFB547',line:'#243152',wa:'#25D366'};
 export const S={base:API,token:'',onLogout:null};
-export const tf=async(url,o={},ms=15000)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{...o,signal:c.signal})}catch(e){throw Error(e.name==='AbortError'?'The server is taking too long to respond. Please check your internet connection and try again.':'We could not connect to the server. Please make sure you are online and try again.')}finally{clearTimeout(t)}};
+export const tf=async(url,o={},ms=30000)=>{const idem=!o.method||o.method==='GET'||/\/auth\//.test(url),tries=idem?3:1;let last;for(let n=0;n<tries;n++){const c=new AbortController(),t=setTimeout(()=>c.abort(),idem?ms:Math.max(ms,45000));try{return await fetch(url,{...o,signal:c.signal})}catch(e){last=e;if(n<tries-1)await new Promise(r=>setTimeout(r,1500*(n+1)))}finally{clearTimeout(t)}}throw Error(last&&last.name==='AbortError'?'The server is waking up. Please wait a few seconds and try again.':'We could not reach the server. Please check your internet and try again.')};
 import AsyncStorage from '@react-native-async-storage/async-storage';
 const MEM={},QK='q_v1';let lastT=0,flushing=false;
 const ck=p=>'c:'+String(S.token||'').slice(-12)+p;
@@ -45,7 +45,7 @@ export function DateField({value,onChange}){const [show,setShow]=useState(false)
  {show&&Platform.OS==='android'&&<DateTimePicker value={d} mode="date" onChange={pick}/>}
  {Platform.OS==='ios'&&<Modal visible={show} transparent animationType="slide"><View style={{flex:1,justifyContent:'flex-end',backgroundColor:'#0008'}}><View style={{backgroundColor:C.card,padding:16,paddingBottom:34,borderTopLeftRadius:24,borderTopRightRadius:24}}><DateTimePicker value={d} mode="date" display="inline" themeVariant="dark" onChange={pick}/><Btn t="Done" onPress={()=>setShow(false)}/></View></View></Modal>}</>}
 const LOCAL={};
-export function FilePick({value,onChange,multi,docs}){const [busy,setBusy]=useState(false);const list=multi?(Array.isArray(value)?value:[]):(value?[value]:[]);
+function FilePickOld({value,onChange,multi,docs}){const [busy,setBusy]=useState(false);const list=multi?(Array.isArray(value)?value:[]):(value?[value]:[]);
  const add=async a=>{setBusy(true);try{const f=await upload(a);(globalThis.__LOC=globalThis.__LOC||{})[f]=a.uri;onChange(multi?[...list,f]:f)}catch(e){fail(e)}finally{setBusy(false)}};
  const cam=async()=>{const p=await ImagePicker.requestCameraPermissionsAsync();if(!p.granted)return Alert.alert('Camera permission needed','Please allow camera access in your phone settings.');const r=await ImagePicker.launchCameraAsync({quality:.6,allowsEditing:!docs&&!multi,aspect:[1,1]});if(!r.canceled)add(r.assets[0])};
  const gal=async()=>{const r=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],quality:.6,allowsEditing:!docs&&!multi,aspect:[1,1]});if(!r.canceled)add(r.assets[0])};
@@ -65,3 +65,16 @@ const PICB={};
 export function Pic({f,style}){const L=globalThis.__LOC||{};const [u,setU]=useState(L[f]||PICB[f]||null);const [bad,setBad]=useState(false);
  useEffect(()=>{if(!bad||PICB[f])return;api('/filedata/'+encodeURIComponent(f)).then(r=>{PICB[f]='data:'+r.mime+';base64,'+r.data;setU(PICB[f])}).catch(()=>{})},[bad,f]);
  return <Image source={u?{uri:u}:{uri:fileUrl(f),headers:{Authorization:'Bearer '+S.token}}} onError={()=>setBad(true)} style={style}/>}
+
+setTimeout(()=>{fetch(S.base+'/health').catch(()=>{})},800);setInterval(()=>{fetch(S.base+'/health').catch(()=>{})},9*60*1000);
+const chipBtn={width:30,height:30,borderRadius:15,backgroundColor:'#000000AA',alignItems:'center',justifyContent:'center'};
+export function FilePick({value,onChange,multi,docs}){const [busy,setBusy]=useState(false);const list=multi?(Array.isArray(value)?value:[]):(value?[value]:[]);
+ const add=async a=>{setBusy(true);try{const f=await upload(a);(globalThis.__LOC=globalThis.__LOC||{})[f]=a.uri;onChange(multi?[...list,f]:f)}catch(e){fail(e)}finally{setBusy(false)}};
+ const cam=async()=>{const p=await ImagePicker.requestCameraPermissionsAsync();if(!p.granted)return Alert.alert('Camera permission needed','Please allow camera access in your phone settings.');const r=await ImagePicker.launchCameraAsync({quality:.6,allowsEditing:!docs&&!multi,aspect:[1,1]});if(!r.canceled)add(r.assets[0])};
+ const gal=async()=>{const r=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],quality:.6,allowsEditing:!docs&&!multi,aspect:[1,1]});if(!r.canceled)add(r.assets[0])};
+ const doc=async()=>{const r=await DocumentPicker.getDocumentAsync({type:['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','image/*'],copyToCacheDirectory:true});if(!r.canceled)add(r.assets[0])};
+ const del=f=>onChange(multi?list.filter(x=>x!==f):'');
+ const sheet=()=>Alert.alert('Add a file',undefined,[{text:'Take a photo',onPress:cam},{text:'Choose from gallery',onPress:gal},...(docs?[{text:'PDF or Word document',onPress:doc}]:[]),{text:'Cancel',style:'cancel'}]);
+ const tile=(f,big)=>isImg(f)?<View key={f} style={{borderRadius:16,overflow:'hidden',width:big?'100%':96,height:big?190:96}}><Pic f={f} style={{width:'100%',height:'100%',backgroundColor:C.card2}}/><View style={{position:'absolute',right:8,top:8,flexDirection:'row',gap:6}}><TouchableOpacity onPress={sheet} style={chipBtn}><Ionicons name="swap-horizontal" size={15} color="#fff"/></TouchableOpacity><TouchableOpacity onPress={()=>del(f)} style={[chipBtn,{backgroundColor:C.red}]}><Ionicons name="trash" size={15} color="#fff"/></TouchableOpacity></View></View>:<View key={f} style={{flexDirection:'row',alignItems:'center',backgroundColor:C.card2,borderRadius:14,padding:12,width:big?'100%':200}}><Ionicons name="document-text" size={26} color={C.acc}/><Text style={{color:C.t,marginLeft:10,flex:1}} numberOfLines={1}>{f.split('.').pop().toUpperCase()+' document attached'}</Text><TouchableOpacity onPress={()=>del(f)} hitSlop={10}><Ionicons name="trash" size={20} color={C.red}/></TouchableOpacity></View>;
+ const add1={height:96,borderRadius:16,borderWidth:1.5,borderStyle:'dashed',borderColor:C.acc,alignItems:'center',justifyContent:'center'};
+ return <View style={{marginBottom:14}}>{busy?<View style={{height:96,alignItems:'center',justifyContent:'center',backgroundColor:C.card2,borderRadius:16}}><ActivityIndicator color={C.acc}/><Text style={{color:C.m,marginTop:6,fontSize:12}}>Uploading…</Text></View>:multi?<ScrollView horizontal showsHorizontalScrollIndicator={false}><View style={{flexDirection:'row',gap:10,alignItems:'center'}}>{list.map(f=>tile(f,false))}<TouchableOpacity onPress={sheet} style={[add1,{width:96}]}><Ionicons name="add" size={28} color={C.acc}/><Text style={{color:C.acc,fontSize:11}}>Add</Text></TouchableOpacity></View></ScrollView>:list.length?tile(list[0],true):<TouchableOpacity onPress={sheet} style={[add1,{flexDirection:'row',backgroundColor:C.acc+'10'}]}><Ionicons name="cloud-upload-outline" size={26} color={C.acc}/><Text style={{color:C.acc,fontWeight:'700',marginLeft:10}}>{docs?'Add photo or document':'Add photo'}</Text></TouchableOpacity>}</View>}
